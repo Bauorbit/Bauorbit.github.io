@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bauorbit – Bauleitung an einem Ort</title>
+<meta name="description" content="Bauorbit ist die Software für Bauleitung und Baumanagement: Mängel, Abnahme SIA 118, Baujournal, Protokolle, Terminplan, Kosten nach BKP und Pläne – im Büro, unter Windows und auf dem Handy.">
+<meta property="og:title" content="Bauorbit – Bauleitung an einem Ort">
+<meta property="og:description" content="Mängel, Journal, Termine, Kosten und Pläne in einer App. Entwickelt aus der Praxis der Bauleitung.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/bauorbit-zeichen.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --s:#000; --w:#fff;
+  --g1:#f4f4f2; --g2:#e6e6e3; --g3:#bdbdb8; --g4:#76766f; --g5:#3a3a36;
+  --rand:1px solid #000;
+  --fein:1px solid var(--g2);
+  --max:1180px;
+  --sans:"Bahnschrift","Barlow",system-ui,sans-serif;
+  --eng:"Bahnschrift Condensed","Barlow Condensed","Bahnschrift",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);font-size:17px;line-height:1.55;color:var(--s);background:var(--w);overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+h1,h2,h3{font-family:var(--eng);font-weight:700;line-height:1;letter-spacing:-.01em;text-transform:uppercase}
+h1{font-size:clamp(46px,8.4vw,112px)}
+h2{font-size:clamp(34px,5vw,64px)}
+h3{font-size:24px;letter-spacing:.01em}
+p.lead{font-size:clamp(18px,1.6vw,21px);font-weight:300;max-width:34em;color:var(--g5)}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:600;font-size:16px;padding:15px 24px;border:var(--rand);background:var(--s);color:var(--w);text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
+.btn:hover{background:var(--w);color:var(--s)}
+.btn.hell{background:var(--w);color:var(--s)}
+.btn.hell:hover{background:var(--s);color:var(--w)}
+.btn .pfeil{transition:transform .15s}
+.btn:hover .pfeil{transform:translateX(4px)}
+section{position:relative}
+
+/* Kopf */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:var(--fein)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+header .logo img{height:30px;width:auto}
+nav{display:flex;align-items:center;gap:28px}
+nav a{text-decoration:none;font-size:15px;font-weight:500}
+nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px}
+nav .btn{padding:10px 18px;font-size:15px}
+@media(max-width:860px){nav a:not(.btn){display:none}}
+
+/* Hero */
+.hero{border-bottom:var(--rand);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);background-size:32px 32px;z-index:-1}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;padding-top:72px;padding-bottom:88px;align-items:center}
+.hero .marke{display:flex;gap:14px;align-items:center;margin-bottom:28px}
+.hero .marke span{border:var(--rand);padding:4px 9px;background:var(--w)}
+.hero h1 em{font-style:normal;font-weight:500;color:var(--g4)}
+.hero p.lead{margin:28px 0 36px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero .fakten{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:40px;padding-top:20px;border-top:var(--fein);color:var(--g4)}
+@media(max-width:960px){.hero .wrap{grid-template-columns:1fr;padding-top:48px}}
+
+/* App-Ansicht im Hero */
+.ansicht{position:relative}
+.ring{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:3.2/1;border:1.5px solid var(--s);border-radius:50%;transform:translate(-50%,-50%) rotate(-28deg);pointer-events:none;opacity:.9}
+.ring::after{content:"";position:absolute;right:6%;top:18%;width:14px;height:14px;background:var(--s);border-radius:50%}
+.fenster{position:relative;background:var(--w);border:var(--rand);box-shadow:10px 10px 0 var(--s)}
+.fenster .leiste{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:var(--rand);background:var(--s);color:var(--w)}
+.fenster .leiste b{font-family:var(--eng);font-size:17px;letter-spacing:.04em;text-transform:uppercase}
+.fenster .kopf{display:flex;justify-content:space-between;align-items:flex-end;padding:16px 16px 10px}
+.fenster .kopf strong{font-family:var(--eng);font-size:26px;text-transform:uppercase;line-height:1}
+.chips{display:flex;gap:6px;padding:0 16px 12px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:11px;border:var(--rand);padding:3px 8px}
+.chip.an{background:var(--s);color:var(--w)}
+.zeile{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:11px 16px;border-top:var(--fein);font-size:14px}
+.zeile .nr{font-family:var(--mono);font-size:12px;color:var(--g4)}
+.zeile .t{font-weight:500;line-height:1.25}
+.zeile .t small{display:block;font-weight:400;color:var(--g4);font-size:12.5px}
+.status{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;padding:3px 7px;border:var(--rand);white-space:nowrap}
+.status.offen{background:var(--s);color:var(--w)}
+.status.frist{border-style:dashed}
+.fenster .fuss{display:flex;justify-content:space-between;padding:12px 16px;border-top:var(--rand);font-family:var(--mono);font-size:11px;color:var(--g4)}
+.handy{position:absolute;right:-18px;bottom:-46px;width:168px;background:var(--w);border:var(--rand);border-radius:22px;padding:10px;box-shadow:6px 6px 0 var(--s)}
+.handy .schirm{border:var(--fein);border-radius:14px;overflow:hidden}
+.handy .foto{height:92px;background:repeating-linear-gradient(45deg,var(--g1) 0 8px,var(--g2) 8px 16px);position:relative}
+.handy .foto i{position:absolute;left:46%;top:38%;width:22px;height:22px;border-radius:50%;background:var(--s);color:var(--w);font:600 11px/22px var(--sans);text-align:center;font-style:normal}
+.handy .info{padding:8px 9px;font-size:11.5px;line-height:1.3}
+.handy .info b{display:block;font-size:12px}
+.handy .knopf{margin:0 9px 9px;background:var(--s);color:var(--w);text-align:center;font-size:11px;font-weight:600;padding:7px;border-radius:8px}
+@media(max-width:560px){.handy{display:none}.fenster{box-shadow:6px 6px 0 var(--s)}}
+
+/* Band */
+.band{background:var(--s);color:var(--w);overflow:hidden;border-bottom:var(--rand)}
+.band .lauf{display:flex;gap:48px;white-space:nowrap;padding:16px 0;animation:lauf 38s linear infinite;width:max-content}
+.band span{font-family:var(--eng);font-size:22px;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:48px}
+.band span::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--w)}
+@keyframes lauf{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.band .lauf{animation:none}}
+
+/* Problem */
+.problem .wrap{padding-top:110px;padding-bottom:110px;display:grid;grid-template-columns:1fr 1fr;gap:64px}
+.problem h2 span{color:var(--g3)}
+.vorher{border:var(--rand)}
+.vorher li{list-style:none;display:grid;grid-template-columns:1fr 24px 1fr;gap:10px;align-items:center;padding:16px 18px;border-bottom:var(--fein);font-size:15.5px}
+.vorher li:last-child{border-bottom:0}
+.vorher li .alt{color:var(--g4);text-decoration:line-through;text-decoration-color:var(--g3)}
+.vorher li .neu{font-weight:600}
+.vorher .kopfz{background:var(--g1);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g4)}
+.vorher .kopfz .neu{font-weight:500;color:var(--s)}
+@media(max-width:560px){.vorher li{grid-template-columns:1fr;gap:4px}.vorher li>span:nth-child(2){display:none}.vorher .kopfz{display:none}}
+@media(max-width:860px){.problem .wrap{grid-template-columns:1fr;gap:40px;padding-top:80px;padding-bottom:80px}}
+
+/* Module */
+.module{border-top:var(--rand)}
+.module .kopfzeile{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding-top:110px;padding-bottom:48px;flex-wrap:wrap}
+.raster{display:grid;grid-template-columns:repeat(3,1fr);border-top:var(--rand);border-left:var(--rand)}
+.modul{border-right:var(--rand);border-bottom:var(--rand);padding:32px 28px 36px;min-height:300px;display:flex;flex-direction:column;transition:background .2s,color .2s}
+.modul:hover{background:var(--s);color:var(--w)}
+.modul:hover p,.modul:hover li{color:var(--g3)}
+.modul .num{font-family:var(--mono);font-size:12px;margin-bottom:auto;padding-bottom:40px}
+.modul h3{margin-bottom:12px}
+.modul p{font-size:15.5px;color:var(--g5)}
+.modul ul{margin-top:14px;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.modul li{font-family:var(--mono);font-size:11px;border:1px solid currentColor;padding:2px 7px;color:var(--g4)}
+@media(max-width:960px){.raster{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.raster{grid-template-columns:1fr}.modul{min-height:0}}
+
+/* Geräte */
+.geraete{background:var(--g1);border-top:var(--rand);border-bottom:var(--rand)}
+.geraete .wrap{padding-top:110px;padding-bottom:110px}
+.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
+.geraet{background:var(--w);border:var(--rand);padding:28px}
+.geraet .symbol{height:72px;display:flex;align-items:flex-end;margin-bottom:28px}
+.geraet h3{margin-bottom:10px}
+.geraet p{font-size:15.5px;color:var(--g5)}
+.sync{display:flex;align-items:center;gap:16px;margin-top:32px;padding:18px 22px;border:1.5px dashed var(--s);background:var(--w);font-size:15.5px}
+.sync b{font-family:var(--eng);text-transform:uppercase;font-size:19px;white-space:nowrap}
+@media(max-width:860px){.drei{grid-template-columns:1fr}.sync{flex-direction:column;align-items:flex-start}}
+
+/* Ablauf */
+.ablauf .wrap{padding-top:110px;padding-bottom:110px}
+.schritte{display:grid;grid-template-columns:repeat(4,1fr);margin-top:56px;counter-reset:s}
+.schritt{padding:0 24px 0 0;position:relative}
+.schritt::before{counter-increment:s;content:"0" counter(s);font-family:var(--eng);font-size:64px;font-weight:700;line-height:1;display:block;margin-bottom:20px}
+.schritt::after{content:"";position:absolute;top:30px;left:84px;right:24px;border-top:var(--rand)}
+.schritt:last-child::after{display:none}
+.schritt h3{font-size:21px;margin-bottom:8px}
+.schritt p{font-size:15.5px;color:var(--g5)}
+@media(max-width:860px){.schritte{grid-template-columns:1fr 1fr;gap:40px}.schritt::after{display:none}}
+@media(max-width:520px){.schritte{grid-template-columns:1fr}}
+
+/* Zielgruppen */
+.fuerwen{border-top:var(--rand)}
+.fuerwen .wrap{padding-top:110px;padding-bottom:110px;display:grid;grid-template-columns:.8fr 1.2fr;gap:64px}
+.liste{border-top:var(--rand)}
+.liste div{display:grid;grid-template-columns:220px 1fr;gap:24px;padding:22px 0;border-bottom:var(--rand)}
+.liste b{font-family:var(--eng);font-size:22px;text-transform:uppercase;line-height:1.1}
+.liste p{font-size:15.5px;color:var(--g5)}
+@media(max-width:860px){.fuerwen .wrap{grid-template-columns:1fr;gap:32px}.liste div{grid-template-columns:1fr;gap:6px}}
+
+/* Partner */
+.partner{background:var(--s);color:var(--w)}
+.partner .wrap{padding-top:110px;padding-bottom:110px;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+.partner p.lead{color:var(--g3);margin-top:24px}
+.partner .kasten{border:1px solid var(--w)}
+.partner .kasten div{padding:22px 24px;border-bottom:1px solid var(--g5);display:grid;grid-template-columns:40px 1fr;gap:12px}
+.partner .kasten div:last-child{border-bottom:0}
+.partner .kasten .mono{color:var(--g3);padding-top:4px}
+.partner .kasten b{display:block;font-size:17px;margin-bottom:4px}
+.partner .kasten p{color:var(--g3);font-size:15px}
+.partner .btn{margin-top:32px}
+@media(max-width:860px){.partner .wrap{grid-template-columns:1fr;gap:40px}}
+
+/* FAQ */
+.faq .wrap{padding-top:110px;padding-bottom:110px;display:grid;grid-template-columns:.8fr 1.2fr;gap:64px}
+details{border-bottom:var(--rand)}
+details:first-of-type{border-top:var(--rand)}
+summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;font-weight:600;font-size:18px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:4px;top:16px;font-family:var(--eng);font-size:30px;font-weight:500;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 40px 24px 0;color:var(--g5);font-size:16px}
+@media(max-width:860px){.faq .wrap{grid-template-columns:1fr;gap:32px}}
+
+/* Kontakt */
+.kontakt{border-top:var(--rand);background:var(--g1)}
+.kontakt .wrap{padding-top:110px;padding-bottom:110px;display:grid;grid-template-columns:.85fr 1.15fr;gap:64px}
+.kontakt .direkt{margin-top:36px;border-top:var(--rand);padding-top:20px}
+.kontakt .direkt a{font-size:20px;font-weight:600;text-decoration:none;border-bottom:2px solid var(--s)}
+.kontakt .direkt p{margin-top:6px;color:var(--g4);font-size:15px}
+form{background:var(--w);border:var(--rand);padding:32px;box-shadow:10px 10px 0 var(--s)}
+.zweier{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.feld{margin-bottom:18px}
+label,.legende{display:block;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+label i,.legende i{font-style:normal;color:var(--g4)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:var(--rand);border-radius:0;background:var(--w);color:var(--s);appearance:none}
+textarea{min-height:120px;resize:vertical}
+select{background-image:linear-gradient(45deg,transparent 50%,#000 50%),linear-gradient(135deg,#000 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--s);outline-offset:-1px}
+.wahl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.wahl input{position:absolute;opacity:0;width:1px;height:1px}
+.wahl label{margin:0;font-family:var(--sans);font-size:15px;text-transform:none;letter-spacing:0;border:var(--rand);padding:10px 14px;cursor:pointer;background:var(--w)}
+.wahl input:checked+label{background:var(--s);color:var(--w)}
+.wahl input:focus-visible+label{outline:3px solid var(--g4);outline-offset:2px}
+.honig{position:absolute;left:-9999px}
+.zustimmung{display:flex;gap:10px;align-items:flex-start;font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:14px;color:var(--g5);margin:6px 0 22px}
+.zustimmung input{width:18px;height:18px;flex:none;appearance:auto;accent-color:#000;margin-top:2px}
+form .btn{width:100%;justify-content:center}
+.meldung{margin-top:16px;padding:14px 16px;border:var(--rand);font-size:15px;display:none}
+.meldung.ok{display:block;background:var(--s);color:var(--w)}
+.meldung.fehler{display:block;border-style:dashed}
+@media(max-width:860px){.kontakt .wrap{grid-template-columns:1fr;gap:40px}}
+@media(max-width:520px){.zweier{grid-template-columns:1fr;gap:0}form{padding:22px;box-shadow:6px 6px 0 var(--s)}}
+
+/* Fuss */
+footer{background:var(--s);color:var(--w)}
+footer .wrap{padding-top:56px;padding-bottom:40px}
+footer .oben{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;flex-wrap:wrap;padding-bottom:40px;border-bottom:1px solid var(--g5)}
+footer .oben img{height:34px;width:auto}
+footer .spalten{display:flex;gap:56px;flex-wrap:wrap;font-size:15px}
+footer .spalten b{display:block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g3);margin-bottom:10px;font-weight:400}
+footer .spalten a{display:block;text-decoration:none;margin-bottom:6px}
+footer .spalten a:hover{text-decoration:underline}
+footer .unten{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:24px;font-size:13px;color:var(--g3)}
+footer details{border:0;margin-top:0}
+footer details:first-of-type{border:0}
+footer summary{font-size:13px;font-weight:400;padding:0 0 0 0;color:var(--g3);display:inline}
+footer summary::after{display:none}
+footer details p{color:var(--g3);font-size:13px;padding:10px 0 0;max-width:60em}
+
+.einblenden{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.einblenden.da{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.einblenden{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Bauorbit Startseite"><img src="assets/bauorbit-logo-frei.svg" alt="Bauorbit" width="97" height="30"></a>
+    <nav aria-label="Hauptnavigation">
+      <a href="#funktionen">Funktionen</a>
+      <a href="#geraete">Geräte</a>
+      <a href="#ablauf">Einstieg</a>
+      <a href="#partner">Partner</a>
+      <a href="#faq">Fragen</a>
+      <a class="btn" href="#kontakt">Demo anfragen</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="marke mono"><span>Für die Bauleitung</span><span>Made in Switzerland</span></div>
+      <h1>Die Baustelle.<br><em>An einem</em> Ort.</h1>
+      <p class="lead">Mängel, Baujournal, Protokolle, Termine, Kosten und Pläne – in einer App statt in zwanzig Ordnern. Im Büro am Bildschirm, auf der Baustelle am Handy. Alles bleibt synchron.</p>
+      <div class="ctas">
+        <a class="btn" href="#kontakt" data-anliegen="Demo">Kostenlose Demo anfragen <span class="pfeil">→</span></a>
+        <a class="btn hell" href="#funktionen">Funktionen ansehen</a>
+      </div>
+      <div class="fakten mono">
+        <span>SIA 118</span><span>SIA 102</span><span>BKP</span><span>Offline-fähig</span><span>Web · Windows · Handy</span>
+      </div>
+    </div>
+
+    <div class="ansicht" aria-hidden="true">
+      <div class="ring"></div>
+      <div class="fenster">
+        <div class="leiste"><b>Bauorbit</b><span class="mono">MFH Seestrasse · Mängel</span></div>
+        <div class="kopf"><strong>Mängelliste</strong><span class="mono">Abnahme SIA 118</span></div>
+        <div class="chips"><span class="chip an">Alle 23</span><span class="chip">Offen 9</span><span class="chip">Frist läuft 4</span><span class="chip">Erledigt 10</span></div>
+        <div class="zeile"><span class="nr">M-023</span><span class="t">Silikonfuge Dusche fehlt<small>Bad OG 2 · Sanitär</small></span><span class="status offen">Offen</span></div>
+        <div class="zeile"><span class="nr">M-022</span><span class="t">Kratzer Fensterrahmen<small>Wohnen OG 1 · Fenster</small></span><span class="status frist">Frist 12.12.</span></div>
+        <div class="zeile"><span class="nr">M-021</span><span class="t">Steckdose ohne Abdeckung<small>Küche EG · Elektro</small></span><span class="status offen">Offen</span></div>
+        <div class="zeile"><span class="nr">M-019</span><span class="t">Abrieb unsauber an Ecke<small>Treppenhaus · Gipser</small></span><span class="status">Erledigt</span></div>
+        <div class="fuss"><span>Mail an 6 Unternehmer bereit</span><span>PDF ↓</span></div>
+      </div>
+      <div class="handy">
+        <div class="schirm">
+          <div class="foto"><i>23</i></div>
+          <div class="info"><b>Neuer Mangel</b>Foto · Plan-Marker · Unternehmer</div>
+          <div class="knopf">Speichern</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="band" aria-hidden="true">
+  <div class="lauf">
+    <span>Mängel</span><span>Abnahme</span><span>Baujournal</span><span>Protokolle</span><span>Terminplan</span><span>Kosten BKP</span><span>Honorar</span><span>Ausmass</span><span>Pläne</span><span>Fotos</span><span>Unternehmer</span>
+    <span>Mängel</span><span>Abnahme</span><span>Baujournal</span><span>Protokolle</span><span>Terminplan</span><span>Kosten BKP</span><span>Honorar</span><span>Ausmass</span><span>Pläne</span><span>Fotos</span><span>Unternehmer</span>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="problem">
+  <div class="wrap">
+    <div class="einblenden">
+      <p class="mono" style="margin-bottom:20px">Das Problem</p>
+      <h2>Bauleitung heisst heute: <span>Excel, Word, Mail, WhatsApp,</span> Ordner.</h2>
+      <p class="lead" style="margin-top:28px">Fotos liegen im Handy, Pläne im Postfach, die Mängelliste in einer Excel-Datei, die nur auf einem PC aktuell ist. Jeder Abend geht für Abtippen und Nachtragen drauf. Bauorbit wurde aus genau diesem Alltag heraus entwickelt – von einem Bauleiter, nicht von einer Agentur.</p>
+    </div>
+    <ul class="vorher einblenden">
+      <li class="kopfz"><span class="alt" style="text-decoration:none">Bisher</span><span></span><span class="neu">Mit Bauorbit</span></li>
+      <li><span class="alt">Mängel in Excel nachtragen</span><span>→</span><span class="neu">Auf der Baustelle erfassen, mit Foto und Planpunkt</span></li>
+      <li><span class="alt">Protokoll abends abtippen</span><span>→</span><span class="neu">Während der Sitzung schreiben, PDF sofort verschicken</span></li>
+      <li><span class="alt">Pläne aus Mails suchen</span><span>→</span><span class="neu">Immer die aktuelle Planversion, auch offline</span></li>
+      <li><span class="alt">Mails an jeden Unternehmer einzeln</span><span>→</span><span class="neu">Mängel pro Unternehmer gesammelt versenden</span></li>
+      <li><span class="alt">Kosten in eigener Tabelle</span><span>→</span><span class="neu">Kostenplan nach BKP direkt im Projekt</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- MODULE -->
+<section class="module" id="funktionen">
+  <div class="wrap">
+    <div class="kopfzeile">
+      <div>
+        <p class="mono" style="margin-bottom:20px">Funktionen</p>
+        <h2>Alles, was ein<br>Projekt braucht.</h2>
+      </div>
+      <p class="lead" style="max-width:26em">Keine Sammlung von Einzel-Apps. Ein Projekt, eine Datenbasis – jedes Modul kennt die Unternehmer, Pläne und Termine der anderen.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="raster">
+      <article class="modul einblenden">
+        <span class="num">01</span>
+        <h3>Mängel &amp; Abnahme</h3>
+        <p>Mängel mit Foto und Marker direkt auf dem Plan. Abnahmeprotokoll nach SIA 118, Fristen, Zustandsprotokoll und Prüfpläne.</p>
+        <ul><li>SIA 118</li><li>Plan-Marker</li><li>Mängel-Mail</li></ul>
+      </article>
+      <article class="modul einblenden">
+        <span class="num">02</span>
+        <h3>Journal &amp; Protokolle</h3>
+        <p>Baujournal mit Wetter, Aktennotizen und Bauprotokolle mit Pendenzenliste. Fertiges PDF im eigenen Erscheinungsbild.</p>
+        <ul><li>Wetter</li><li>Pendenzen</li><li>PDF</li></ul>
+      </article>
+      <article class="modul einblenden">
+        <span class="num">03</span>
+        <h3>Terminplan</h3>
+        <p>Bauprogramm als Balkenplan mit Abhängigkeiten und Arbeitskalender. Import und Export für MS Project und CSV.</p>
+        <ul><li>Gantt</li><li>MS Project</li><li>Kalender</li></ul>
+      </article>
+      <article class="modul einblenden">
+        <span class="num">04</span>
+        <h3>Kosten &amp; Honorar</h3>
+        <p>Kostenplanung nach BKP mit Baupreisindex, Regieaufträge, Baubeschrieb und Honorarofferte nach SIA 102.</p>
+        <ul><li>BKP</li><li>SIA 102</li><li>Regie</li></ul>
+      </article>
+      <article class="modul einblenden">
+        <span class="num">05</span>
+        <h3>Pläne &amp; Ausmass</h3>
+        <p>PDF-Pläne mit Versionen, zeichnen und messen im Massstab, Mengen direkt aus dem Plan. Fotos und Galerie pro Projekt.</p>
+        <ul><li>Planversionen</li><li>Massstab</li><li>Offline</li></ul>
+      </article>
+      <article class="modul einblenden">
+        <span class="num">06</span>
+        <h3>Unternehmer</h3>
+        <p>Unternehmerliste pro Projekt und Firmenverzeichnis über alle Projekte. Bestehende Listen aus Excel, Word oder PDF übernehmen.</p>
+        <ul><li>Import</li><li>Firmen</li><li>Kontakte</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- GERÄTE -->
+<section class="geraete" id="geraete">
+  <div class="wrap">
+    <p class="mono" style="margin-bottom:20px">Überall</p>
+    <h2>Büro. Baustelle.<br>Unterwegs.</h2>
+    <div class="drei">
+      <div class="geraet einblenden">
+        <div class="symbol"><svg width="96" height="64" viewBox="0 0 96 64" fill="none" stroke="#000" stroke-width="2"><rect x="1" y="1" width="94" height="52"/><line x1="1" y1="11" x2="95" y2="11"/><circle cx="8" cy="6" r="1.5" fill="#000"/><circle cx="14" cy="6" r="1.5" fill="#000"/><line x1="10" y1="22" x2="50" y2="22"/><line x1="10" y1="30" x2="70" y2="30"/><line x1="10" y1="38" x2="60" y2="38"/></svg></div>
+        <h3>Im Browser</h3>
+        <p>Läuft in jedem aktuellen Browser, auch als installierbare App. Keine Installation durch die IT nötig.</p>
+      </div>
+      <div class="geraet einblenden">
+        <div class="symbol"><svg width="96" height="68" viewBox="0 0 96 68" fill="none" stroke="#000" stroke-width="2"><rect x="1" y="1" width="94" height="54"/><line x1="36" y1="55" x2="32" y2="67"/><line x1="60" y1="55" x2="64" y2="67"/><line x1="26" y1="67" x2="70" y2="67"/><rect x="10" y="10" width="34" height="36"/><rect x="52" y="10" width="34" height="16"/><rect x="52" y="30" width="34" height="16"/></svg></div>
+        <h3>Windows-Desktop</h3>
+        <p>Eigene Desktop-App mit Zugriff auf Server-Ordner. Neue Planstände werden erkannt. Updates nur per Klick.</p>
+      </div>
+      <div class="geraet einblenden">
+        <div class="symbol"><svg width="44" height="72" viewBox="0 0 44 72" fill="none" stroke="#000" stroke-width="2"><rect x="1" y="1" width="42" height="70" rx="7"/><line x1="16" y1="7" x2="28" y2="7"/><rect x="7" y="14" width="30" height="22"/><line x1="7" y1="44" x2="37" y2="44"/><line x1="7" y1="51" x2="28" y2="51"/><rect x="7" y="58" width="30" height="7" fill="#000"/></svg></div>
+        <h3>Bauorbit Mobil</h3>
+        <p>Schlanke Handy-App für die Begehung: Mangel fotografieren, Journal schreiben, Plan öffnen – mit einer Hand.</p>
+      </div>
+    </div>
+    <div class="sync einblenden"><b>Ein Stand für alle</b><span>Was auf der Baustelle erfasst wird, ist im Büro sofort da. Das Team arbeitet am gleichen Projekt – mit Rollen und Rechten pro Benutzer. Ohne Netz wird lokal gespeichert und später abgeglichen.</span></div>
+  </div>
+</section>
+
+<!-- ABLAUF -->
+<section class="ablauf" id="ablauf">
+  <div class="wrap">
+    <p class="mono" style="margin-bottom:20px">Einstieg</p>
+    <h2>In vier Schritten<br>auf der Baustelle.</h2>
+    <div class="schritte">
+      <div class="schritt einblenden"><h3>Anfrage</h3><p>Kurzes Formular unten. Antwort innert zwei Arbeitstagen.</p></div>
+      <div class="schritt einblenden"><h3>Demo</h3><p>30 Minuten online oder vor Ort – an einem echten Projektbeispiel.</p></div>
+      <div class="schritt einblenden"><h3>Pilotprojekt</h3><p>Ein laufendes Projekt mit Ihrem Team testen. Unternehmerliste und Pläne werden übernommen.</p></div>
+      <div class="schritt einblenden"><h3>Ganzes Büro</h3><p>Lizenz passend zur Teamgrösse. Einführung und direkter Draht zum Entwickler.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FÜR WEN -->
+<section class="fuerwen">
+  <div class="wrap">
+    <div>
+      <p class="mono" style="margin-bottom:20px">Für wen</p>
+      <h2>Gemacht für Leute, die bauen.</h2>
+    </div>
+    <div class="liste einblenden">
+      <div><b>Bauleitung</b><p>Wer täglich auf der Baustelle steht und abends keine Listen mehr abtippen will.</p></div>
+      <div><b>Architekturbüros</b><p>Ein System für alle Projekte und Mitarbeitenden – mit eigenem Logo auf jedem PDF.</p></div>
+      <div><b>GU / TU</b><p>Viele Unternehmer, viele Fristen, viele Mängel. Übersicht über alle Gewerke.</p></div>
+      <div><b>Bauherrenvertretung</b><p>Kosten nach BKP, Termine und Abnahmen nachvollziehbar dokumentiert.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNER -->
+<section class="partner" id="partner">
+  <div class="wrap">
+    <div>
+      <p class="mono" style="margin-bottom:20px;color:var(--g3)">Partner &amp; Vermittlung</p>
+      <h2>Sie kennen Büros, die Bauorbit brauchen?</h2>
+      <p class="lead">Ob Planer, Berater, Treuhänder oder Kollege aus der Branche: Wer Bauorbit erfolgreich weiterempfiehlt, wird beteiligt. Fair, transparent und schriftlich geregelt.</p>
+      <a class="btn hell" href="#kontakt" data-anliegen="Partner">Partner werden <span class="pfeil">→</span></a>
+    </div>
+    <div class="kasten einblenden">
+      <div><span class="mono">01</span><span><b>Kontakt herstellen</b><p>Sie nennen ein interessiertes Büro oder bringen uns direkt zusammen.</p></span></div>
+      <div><span class="mono">02</span><span><b>Wir übernehmen</b><p>Demo, Pilot und Einführung laufen über Bauorbit. Kein Aufwand für Sie.</p></span></div>
+      <div><span class="mono">03</span><span><b>Sie werden beteiligt</b><p>Bei Abschluss erhalten Sie eine Vermittlungsprovision – Konditionen nach Absprache.</p></span></div>
+      <div><span class="mono">04</span><span><b>Auch für Vertrieb</b><p>Interesse an Wiederverkauf oder regionaler Vertretung? Melden Sie sich.</p></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div>
+      <p class="mono" style="margin-bottom:20px">Fragen</p>
+      <h2>Kurz<br>beantwortet.</h2>
+    </div>
+    <div>
+      <details><summary>Was kostet Bauorbit?</summary><p>Der Preis richtet sich nach der Anzahl Benutzer und Projekte. Sie erhalten nach der Demo ein klares Angebot ohne versteckte Kosten. Demo und Pilotgespräch sind kostenlos.</p></details>
+      <details><summary>Funktioniert es ohne Internet?</summary><p>Ja. Die Daten werden lokal gespeichert, Pläne sind offline verfügbar. Sobald wieder Netz da ist, wird abgeglichen – auch im Keller oder auf der Baustelle ohne Empfang.</p></details>
+      <details><summary>Können wir bestehende Daten übernehmen?</summary><p>Ja. Unternehmerlisten lassen sich aus Excel, CSV, Word oder PDF einlesen, Terminpläne aus MS Project oder CSV. Pläne werden als PDF hochgeladen oder direkt aus dem Server-Ordner übernommen.</p></details>
+      <details><summary>Wie lange dauert die Einführung?</summary><p>Ein Projekt ist in einer Stunde eingerichtet. Für ein Büro empfehlen wir einen Pilot mit einem laufenden Projekt und danach die schrittweise Einführung.</p></details>
+      <details><summary>Wem gehören die Daten?</summary><p>Ihnen. Alle Listen, Protokolle und Berichte lassen sich jederzeit als PDF exportieren. Jedes Büro sieht nur die eigenen Projekte.</p></details>
+      <details><summary>Wer steht hinter Bauorbit?</summary><p>Bauorbit wird von Serdar Yavuz in der Schweiz entwickelt – aus der eigenen Praxis in der Bauleitung. Sie haben direkten Kontakt zum Entwickler, Wünsche aus der Praxis fliessen laufend ein.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- KONTAKT -->
+<section class="kontakt" id="kontakt">
+  <div class="wrap">
+    <div>
+      <p class="mono" style="margin-bottom:20px">Kontakt</p>
+      <h2>Zeigen wir es Ihnen.</h2>
+      <p class="lead" style="margin-top:24px">Demo, Angebot oder Partnerschaft: Schreiben Sie kurz, worum es geht. Sie erhalten innert zwei Arbeitstagen eine persönliche Antwort.</p>
+      <div class="direkt">
+        <a href="mailto:info@serdaryavuz.ch">info@serdaryavuz.ch</a>
+        <p>Serdar Yavuz · Bauorbit</p>
+      </div>
+    </div>
+
+    <form id="anfrage" novalidate>
+      <span class="legende">Ihr Anliegen</span>
+      <div class="wahl" role="radiogroup" aria-label="Anliegen">
+        <input type="radio" name="anliegen" id="a1" value="Demo" checked><label for="a1">Demo</label>
+        <input type="radio" name="anliegen" id="a2" value="Angebot / Lizenz"><label for="a2">Angebot / Lizenz</label>
+        <input type="radio" name="anliegen" id="a3" value="Partner / Vermittlung"><label for="a3">Partner / Vermittlung</label>
+        <input type="radio" name="anliegen" id="a4" value="Andere Frage"><label for="a4">Andere Frage</label>
+      </div>
+      <div class="zweier">
+        <div class="feld"><label for="name">Name <i>*</i></label><input id="name" name="name" autocomplete="name" required></div>
+        <div class="feld"><label for="firma">Firma</label><input id="firma" name="firma" autocomplete="organization"></div>
+      </div>
+      <div class="zweier">
+        <div class="feld"><label for="email">E-Mail <i>*</i></label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="feld"><label for="tel">Telefon</label><input id="tel" name="telefon" type="tel" autocomplete="tel"></div>
+      </div>
+      <div class="feld"><label for="team">Teamgrösse</label>
+        <select id="team" name="teamgroesse">
+          <option value="">Bitte wählen</option>
+          <option>Nur ich</option><option>2–5 Personen</option><option>6–20 Personen</option><option>Über 20 Personen</option>
+        </select>
+      </div>
+      <div class="feld"><label for="nachricht">Nachricht</label><textarea id="nachricht" name="nachricht" placeholder="z. B. Welche Projekte, was heute am meisten Zeit kostet …"></textarea></div>
+      <input class="honig" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="zustimmung"><input type="checkbox" id="ok" required><span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden.</span></label>
+      <button class="btn" type="submit">Anfrage senden <span class="pfeil">→</span></button>
+      <div class="meldung" id="meldung" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="oben">
+      <img src="assets/bauorbit-logo-dunkel.svg" alt="Bauorbit" width="110" height="34">
+      <div class="spalten">
+        <div><b>Produkt</b><a href="#funktionen">Funktionen</a><a href="#geraete">Geräte</a><a href="#ablauf">Einstieg</a></div>
+        <div><b>Zusammenarbeit</b><a href="#kontakt" data-anliegen="Demo">Demo anfragen</a><a href="#partner">Partner werden</a><a href="#faq">Fragen</a></div>
+        <div><b>Kontakt</b><a href="mailto:info@serdaryavuz.ch">info@serdaryavuz.ch</a></div>
+      </div>
+    </div>
+    <div class="unten">
+      <span>© <span id="jahr">2026</span> Bauorbit · Serdar Yavuz, Schweiz</span>
+      <details><summary>Impressum &amp; Datenschutz</summary>
+        <p>Herausgeber: Serdar Yavuz, Schweiz · info@serdaryavuz.ch.<br>
+        Angaben aus dem Kontaktformular werden per E-Mail an den Herausgeber übermittelt (Formulardienst FormSubmit) und nur zur Beantwortung der Anfrage verwendet. Keine Weitergabe an Dritte, keine Werbe-Tracker, keine Cookies dieser Website.</p>
+      </details>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var ZIEL = 'info@serdaryavuz.ch';
+  document.getElementById('jahr').textContent = new Date().getFullYear();
+
+  // CTA-Knöpfe wählen das passende Anliegen vor
+  document.querySelectorAll('[data-anliegen]').forEach(function(a){
+    a.addEventListener('click', function(){
+      var w = a.getAttribute('data-anliegen');
+      var r = document.querySelector('input[name="anliegen"][value^="' + w + '"]');
+      if (r) r.checked = true;
+    });
+  });
+
+  // Einblenden beim Scrollen
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('da'); io.unobserve(e.target); } });
+    }, {threshold:.12});
+    document.querySelectorAll('.einblenden').forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.einblenden').forEach(function(el){ el.classList.add('da'); });
+  }
+
+  // Anfrage senden
+  var form = document.getElementById('anfrage');
+  var meldung = document.getElementById('meldung');
+  var f = form.elements;
+  var knopf = form.querySelector('button[type=submit]');
+
+  function zeige(text, art){ meldung.className = 'meldung ' + art; meldung.innerHTML = text; }
+
+  function mailtoLink(d){
+    var body = Object.keys(d).map(function(k){ return k + ': ' + d[k]; }).join('\n');
+    return 'mailto:' + ZIEL + '?subject=' + encodeURIComponent('Bauorbit-Anfrage: ' + d.Anliegen) + '&body=' + encodeURIComponent(body);
+  }
+
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    if (f._honey.value) return;
+    var name = f.name.value.trim(), email = f.email.value.trim();
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { zeige('Bitte Name und eine gültige E-Mail-Adresse angeben.', 'fehler'); return; }
+    if (!document.getElementById('ok').checked) { zeige('Bitte die Einverständniserklärung bestätigen.', 'fehler'); return; }
+
+    var d = {
+      Anliegen: f.anliegen.value,
+      Name: name,
+      Firma: f.firma.value.trim() || '–',
+      'E-Mail': email,
+      Telefon: f.telefon.value.trim() || '–',
+      Teamgroesse: f.teamgroesse.value || '–',
+      Nachricht: f.nachricht.value.trim() || '–'
+    };
+    var payload = Object.assign({}, d, {
+      _subject: 'Bauorbit-Anfrage: ' + d.Anliegen + ' – ' + name + (d.Firma !== '–' ? ' (' + d.Firma + ')' : ''),
+      _replyto: email,
+      _template: 'table',
+      _captcha: 'false'
+    });
+
+    knopf.disabled = true; knopf.firstChild.textContent = 'Wird gesendet … ';
+    fetch('https://formsubmit.co/ajax/' + ZIEL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'Accept':'application/json'},
+      body: JSON.stringify(payload)
+    }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(res){
+        if (res.ok && String(res.j.success) === 'true') {
+          form.reset();
+          zeige('Danke, ' + name.replace(/[<>&"]/g,'') + '. Ihre Anfrage ist angekommen – Sie hören innert zwei Arbeitstagen von uns.', 'ok');
+        } else { throw new Error('nicht gesendet'); }
+      })
+      .catch(function(){
+        zeige('Senden hat nicht geklappt. <a href="' + mailtoLink(d) + '">Anfrage per E-Mail-Programm senden</a> oder direkt an ' + ZIEL + '.', 'fehler');
+      })
+      .finally(function(){ knopf.disabled = false; knopf.firstChild.textContent = 'Anfrage senden '; });
+  });
+})();
+</script>
+</body>
+</html>
