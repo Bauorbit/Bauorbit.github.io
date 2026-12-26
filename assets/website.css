@@ -173,11 +173,16 @@ h1,h2,h3{font-family:var(--head);font-weight:300;letter-spacing:-.028em;line-hei
 .ft b{display:block;color:var(--ink);font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:400;margin-bottom:16px}
 .ft .sp4 a{display:block;color:var(--ink);text-decoration:none;padding:5px 0}.ft .sp4 a:hover{text-decoration:underline}
 .ft .logo{margin-bottom:14px}.ft .notiz{max-width:44ch;font-size:14px}
-.ft .imp{max-width:1360px;margin:48px auto 0;padding:0 28px;font-size:14px}
-.ft .imp div{max-width:80ch}.ft .imp summary{color:var(--ink);cursor:pointer;padding:8px 0;list-style:none}.ft .imp summary::-webkit-details-marker{display:none}.ft .imp summary::after{content:" +"}.ft .imp[open] summary::after{content:" –"}
 .ft .bm{max-width:1360px;margin:28px auto 0;padding:22px 28px 0;font-size:13px}
 .ft .bm span{display:block;border-top:1px solid #d9d6d0;padding-top:22px}
 @media(max-width:900px){.ft .sp4{grid-template-columns:1fr 1fr}}@media(max-width:560px){.ft .sp4{grid-template-columns:1fr}}
+
+/* Impressum */
+.prosa{max-width:800px}.prosa h1{font-size:clamp(44px,7vw,84px)}.prosa h2{font-size:clamp(32px,4.6vw,52px);margin-top:1.6em;scroll-margin-top:100px}
+.prosa h3{font-size:22px;letter-spacing:-.015em;margin:1.5em 0 .4em}.prosa p{color:var(--mut)}.prosa b{color:var(--ink);font-weight:600}
+.prosa .stand{font-size:14px;margin-top:3em}
+.ft.kurz{padding-top:0}
+@media(max-width:960px){.hd nav.immer{display:flex}}
 
 /* Bewegung */
 .js .rv{opacity:0;transform:translateY(30px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0s)}
